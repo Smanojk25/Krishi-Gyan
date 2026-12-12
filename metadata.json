@@ -1,0 +1,8 @@
+{
+  "name": "Krishi Gyan",
+  "description": "AI-powered agricultural assistant for crop identification, disease diagnosis, and farming advice using Gemini.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
