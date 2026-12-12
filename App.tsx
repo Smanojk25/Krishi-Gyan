@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Image as ImageIcon, Camera, Loader2, Leaf, Globe, Upload, MessageSquare, ArrowUp, X, Trash2 } from 'lucide-react';
-import { Message, Sender, SupportedLanguage, Prediction, AppMode, UIMode } from './types';
+import { Message, Sender, SupportedLanguage, Prediction, AppMode, UIMode, GeminiResponse } from './types';
 import { sendMessageToGemini } from './services/geminiService';
 import MessageBubble from './components/MessageBubble';
 import CameraCapture from './components/CameraCapture';
@@ -76,14 +76,26 @@ const App: React.FC = () => {
     setSelectedImage(null);
     setIsLoading(true);
 
-    // Call Gemini
-    const response = await sendMessageToGemini(
-      newMessage.text,
-      newMessage.image,
-      language,
-      currentAppMode,
-      lastPrediction
-    );
+    let response: GeminiResponse;
+    try {
+      response = await sendMessageToGemini(
+        newMessage.text,
+        newMessage.image,
+        language,
+        currentAppMode,
+        lastPrediction
+      );
+    } catch (error) {
+      console.error("Gemini request failed:", error);
+      const errorText = language === 'hi'
+        ? "सिस्टम त्रुटि: अनुरोध संसाधित करने में असमर्थ। कृपया पुनः प्रयास करें।"
+        : language === 'kn'
+          ? "ಸಿಸ್ಟಮ್ ದೋಷ: ವಿನಂತಿಯನ್ನು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+          : "System Error: Unable to process request. Please try again.";
+      response = { text: errorText };
+    } finally {
+      setIsLoading(false);
+    }
 
     const botMessage: Message = {
       id: (Date.now() + 1).toString(),
@@ -105,7 +117,6 @@ const App: React.FC = () => {
       setChatMessages(prev => [...prev, botMessage]);
     }
 
-    setIsLoading(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
