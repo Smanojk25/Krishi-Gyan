@@ -142,7 +142,7 @@ function getNonAgricultureErrorMessage(language: SupportedLanguage): string {
 async function simulateCNN(ai: GoogleGenAI, base64Image: string): Promise<Prediction> {
   const cleanBase64 = base64Image.split(",")[1] || base64Image;
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: {
       role: "user",
       parts: [
@@ -255,7 +255,7 @@ async function isAgricultureRelated(
   userText: string
 ): Promise<boolean> {
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: {
       role: "user",
       parts: [{ text: userText }]
@@ -309,7 +309,7 @@ async function generateAgentResponse(
   };
 
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: {
       role: "user",
       parts: [{ text: JSON.stringify(inputPayload) }]
